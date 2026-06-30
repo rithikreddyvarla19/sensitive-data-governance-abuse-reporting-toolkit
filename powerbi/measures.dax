@@ -1,0 +1,43 @@
+Total Events = COUNTROWS(privacy_safe_event_extract)
+
+Total Cases = DISTINCTCOUNT(privacy_safe_event_extract[case_id])
+
+Critical Events =
+CALCULATE(
+    COUNTROWS(privacy_safe_event_extract),
+    privacy_safe_event_extract[risk_band] = "critical"
+)
+
+Sensitive Events =
+CALCULATE(
+    COUNTROWS(privacy_safe_event_extract),
+    privacy_safe_event_extract[sensitive_data_indicator] = TRUE()
+)
+
+Confirmed Violations =
+CALCULATE(
+    COUNTROWS(privacy_safe_event_extract),
+    privacy_safe_event_extract[review_status] = "confirmed_violation"
+)
+
+False Positives =
+CALCULATE(
+    COUNTROWS(privacy_safe_event_extract),
+    privacy_safe_event_extract[review_status] = "false_positive"
+)
+
+False Positive Rate = DIVIDE([False Positives], [Total Events])
+
+Failed Data Quality Checks =
+CALCULATE(
+    COUNTROWS(data_quality_report),
+    data_quality_report[status] = "fail"
+)
+
+Critical Failed Checks =
+CALCULATE(
+    COUNTROWS(data_quality_report),
+    data_quality_report[status] = "fail",
+    data_quality_report[severity] = "critical"
+)
+

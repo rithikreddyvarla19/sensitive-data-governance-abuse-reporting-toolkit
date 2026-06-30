@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+tmp/
+*.egg-info/
+data/raw/*.csv
+outputs/**/*.csv
+outputs/**/*.json
+outputs/**/*.xlsx
+!data/raw/.gitkeep
+!outputs/.gitkeep
