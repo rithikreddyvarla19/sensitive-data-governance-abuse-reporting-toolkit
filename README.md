@@ -1,6 +1,6 @@
 # Sensitive Data Governance and Abuse Reporting Toolkit
 
-Privacy-aware reporting toolkit for abuse investigations. The project simulates prompt, completion, account, entitlement, and investigation metadata, then produces minimized reporting extracts, Excel-ready templates, Power BI-ready tables, and data-quality checks.
+Builds minimized abuse-investigation extracts from synthetic telemetry and case metadata. Raw prompt and completion fields are removed before reporting outputs are created.
 
 ## Business Problem
 
@@ -31,11 +31,10 @@ outputs/                       Local reporting outputs, ignored by git
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
-pip install -e .
+pip install -e ".[dev]"
 
 python -m governance_toolkit.generate_investigation_data --rows 50000
-python -m governance_toolkit.build_reports
+python -m governance_toolkit.build_reports --hash-salt "local-development-only"
 ```
 
 Generated outputs land in `outputs/reporting_pack/`, including CSV extracts and an Excel workbook.
@@ -60,4 +59,4 @@ python -m governance_toolkit.build_reports --input-dir tmp/raw --output-dir tmp/
 
 ## Privacy Notes
 
-The reporting layer excludes raw prompt and completion text. Identifiers are hashed, timestamps are bucketed to reporting grains where appropriate, and reviewer notes are separated from leadership summaries.
+The reporting layer excludes raw prompt and completion text. Identifier hashing requires an operator-provided salt; the repository no longer ships a reusable default. Hashing is pseudonymization, not anonymization, and does not replace access control, retention limits, or key management. DataFrames are processed in memory and are intended for bounded reporting extracts.
