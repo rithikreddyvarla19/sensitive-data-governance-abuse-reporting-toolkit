@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -16,7 +17,7 @@ from governance_toolkit.privacy_reporting import (
 )
 
 
-def build_reports(input_dir: str | Path = "data/raw", output_dir: str | Path = "outputs/reporting_pack") -> None:
+def build_reports(input_dir: str | Path, output_dir: str | Path, hash_salt: str) -> None:
     input_path = Path(input_dir)
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
@@ -26,7 +27,7 @@ def build_reports(input_dir: str | Path = "data/raw", output_dir: str | Path = "
     entitlements = pd.read_csv(input_path / "entitlement_records.csv")
     investigations = pd.read_csv(input_path / "investigation_metadata.csv")
 
-    minimized = minimize_telemetry(telemetry)
+    minimized = minimize_telemetry(telemetry, hash_salt=hash_salt)
     weekly = build_weekly_trends(minimized)
     queue = build_investigation_queue(minimized, investigations)
     mitigation = build_mitigation_impact(minimized)
@@ -42,7 +43,9 @@ def build_reports(input_dir: str | Path = "data/raw", output_dir: str | Path = "
                 "accounts": minimized["account_hash"].nunique(),
                 "critical_events": int((minimized["risk_band"] == "critical").sum()),
                 "sensitive_events": int(minimized["sensitive_data_indicator"].sum()),
-                "confirmed_violations": int((minimized["review_status"] == "confirmed_violation").sum()),
+                "confirmed_violations": int(
+                    (minimized["review_status"] == "confirmed_violation").sum()
+                ),
                 "false_positives": int((minimized["review_status"] == "false_positive").sum()),
             }
         ]
@@ -75,17 +78,21 @@ def build_reports(input_dir: str | Path = "data/raw", output_dir: str | Path = "
         ],
         "excel_workbook": str(workbook_path),
     }
-    (output_path / "report_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    (output_path / "report_metadata.json").write_text(
+        json.dumps(metadata, indent=2), encoding="utf-8"
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-dir", default="data/raw")
     parser.add_argument("--output-dir", default="outputs/reporting_pack")
+    parser.add_argument("--hash-salt", default=os.getenv("REPORT_HASH_SALT"))
     args = parser.parse_args()
-    build_reports(args.input_dir, args.output_dir)
+    if not args.hash_salt:
+        parser.error("--hash-salt or REPORT_HASH_SALT is required")
+    build_reports(args.input_dir, args.output_dir, args.hash_salt)
 
 
 if __name__ == "__main__":
     main()
-

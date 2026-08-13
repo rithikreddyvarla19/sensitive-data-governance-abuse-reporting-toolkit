@@ -7,7 +7,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-
 POLICY_CATEGORIES = [
     "prompt_injection",
     "credential_exfiltration",
@@ -65,8 +64,13 @@ def generate_data(output_dir: str | Path = "data/raw", rows: int = 50_000, seed:
             "policy_category": categories,
             "detection_rule": rules,
             "risk_score": rng.integers(1, 100, rows),
-            "prompt_text": [f"synthetic prompt text with category {cat} and sample {i}" for i, cat in enumerate(categories)],
-            "completion_text": [f"synthetic completion text for investigation sample {i}" for i in range(rows)],
+            "prompt_text": [
+                f"synthetic prompt text with category {cat} and sample {i}"
+                for i, cat in enumerate(categories)
+            ],
+            "completion_text": [
+                f"synthetic completion text for investigation sample {i}" for i in range(rows)
+            ],
             "prompt_contains_sensitive_data": rng.random(rows) < 0.16,
             "completion_contains_sensitive_data": rng.random(rows) < 0.11,
             "mitigation_action": rng.choice(
@@ -75,7 +79,13 @@ def generate_data(output_dir: str | Path = "data/raw", rows: int = 50_000, seed:
                 p=[0.38, 0.22, 0.17, 0.14, 0.09],
             ),
             "review_status": rng.choice(
-                ["not_started", "in_review", "confirmed_violation", "false_positive", "needs_policy_review"],
+                [
+                    "not_started",
+                    "in_review",
+                    "confirmed_violation",
+                    "false_positive",
+                    "needs_policy_review",
+                ],
                 rows,
                 p=[0.22, 0.24, 0.28, 0.16, 0.10],
             ),
@@ -88,7 +98,9 @@ def generate_data(output_dir: str | Path = "data/raw", rows: int = 50_000, seed:
             "account_id": account_ids,
             "account_created_at": pd.Timestamp("2021-01-01")
             + pd.to_timedelta(rng.integers(0, 1800, account_count), unit="D"),
-            "account_status": rng.choice(["active", "active", "active", "restricted", "suspended"], account_count),
+            "account_status": rng.choice(
+                ["active", "active", "active", "restricted", "suspended"], account_count
+            ),
             "account_signal_updated_at": pd.Timestamp("2026-06-01")
             - pd.to_timedelta(rng.integers(0, 120, account_count), unit="D"),
             "region": rng.choice(["NA", "EU", "APAC", "LATAM"], account_count),
@@ -101,7 +113,9 @@ def generate_data(output_dir: str | Path = "data/raw", rows: int = 50_000, seed:
             "plan": rng.choice(["free", "pro", "team", "enterprise"], account_count),
             "seat_count": rng.choice([1, 1, 3, 5, 10, 25, 100], account_count),
             "monthly_case_review_limit": rng.choice([10, 50, 250, 1000], account_count),
-            "entitlement_status": rng.choice(["active", "active", "active", "expired", "trial"], account_count),
+            "entitlement_status": rng.choice(
+                ["active", "active", "active", "expired", "trial"], account_count
+            ),
             "valid_from": pd.Timestamp("2026-01-01"),
             "valid_to": pd.Timestamp("2026-12-31"),
         }
@@ -112,10 +126,16 @@ def generate_data(output_dir: str | Path = "data/raw", rows: int = 50_000, seed:
             "opened_at": pd.Timestamp("2026-04-01")
             + pd.to_timedelta(rng.integers(0, 60, case_count), unit="D"),
             "owner_team": rng.choice(["trust_safety", "security", "policy", "support"], case_count),
-            "case_severity": rng.choice(["low", "medium", "high", "critical"], case_count, p=[0.35, 0.34, 0.22, 0.09]),
-            "case_status": rng.choice(["open", "pending_policy", "mitigated", "closed"], case_count),
+            "case_severity": rng.choice(
+                ["low", "medium", "high", "critical"], case_count, p=[0.35, 0.34, 0.22, 0.09]
+            ),
+            "case_status": rng.choice(
+                ["open", "pending_policy", "mitigated", "closed"], case_count
+            ),
             "decision_notes_complete": rng.random(case_count) > 0.18,
-            "final_decision": rng.choice(["pending", "violation", "false_positive", "insufficient_evidence"], case_count),
+            "final_decision": rng.choice(
+                ["pending", "violation", "false_positive", "insufficient_evidence"], case_count
+            ),
         }
     )
 
@@ -136,4 +156,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

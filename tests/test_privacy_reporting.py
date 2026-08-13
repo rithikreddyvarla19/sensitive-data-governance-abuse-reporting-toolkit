@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from governance_toolkit.data_quality import run_quality_checks
 from governance_toolkit.privacy_reporting import minimize_telemetry
@@ -25,7 +26,7 @@ def test_minimized_telemetry_removes_raw_content_and_hashes_ids():
             "reviewer_id": ["analyst_1"],
         }
     )
-    minimized = minimize_telemetry(telemetry)
+    minimized = minimize_telemetry(telemetry, hash_salt="test-only-salt")
     assert "prompt_text" not in minimized.columns
     assert "completion_text" not in minimized.columns
     assert minimized.loc[0, "account_hash"] != "acct_raw"
@@ -71,3 +72,7 @@ def test_quality_checks_flag_duplicates_and_incomplete_notes():
     assert failed.loc["incomplete_investigation_metadata", "status"] == "fail"
     assert failed.loc["inconsistent_entitlement_dates", "status"] == "fail"
 
+
+def test_minimization_requires_secret_salt():
+    with pytest.raises(ValueError, match="salt"):
+        minimize_telemetry(pd.DataFrame(), hash_salt="")
