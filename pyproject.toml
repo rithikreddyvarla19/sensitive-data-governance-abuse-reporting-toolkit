@@ -9,6 +9,9 @@ description = "Privacy-aware abuse reporting and data-quality toolkit"
 requires-python = ">=3.10"
 dependencies = ["pandas>=2.2.0", "numpy>=1.26.0", "openpyxl>=3.1.0"]
 
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.4"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
